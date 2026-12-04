@@ -1,0 +1,258 @@
+{% extends 'Library/base.html' %}
+{% load static %}
+{% block title %}My Borrowed Books | Library System{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-8">
+    {% if messages %}
+        <div class="mb-6 flex flex-col items-center gap-2">
+            {% for message in messages %}
+                <div class="px-5 py-2.5 rounded-xl bg-purple-50 text-brand border border-purple-200 text-xs font-semibold shadow-xs">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Sidebar -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-gray-100 p-4 space-y-1 shadow-xs">
+            <a href="{% url 'dashboard' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                Dashboard
+            </a>
+            <a href="{% url 'my_borrowed' %}" class="block px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-50 text-brand">
+                My Borrowed Books
+            </a>
+            <a href="{% url 'my_wishlist' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                My Wishlist
+            </a>
+            <a href="{% url 'profile_info' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                Profile Information
+            </a>
+            <a href="{% url 'change_password' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                Change Password
+            </a>
+            <div class="pt-2 mt-2 border-t border-gray-100">
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-medium text-gray-500 hover:text-red-600 hover:bg-red-50">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="lg:col-span-9 space-y-5">
+            <div>
+                <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-brand">My Borrowed Books</h1>
+                <p class="text-xs text-gray-500 mt-1">
+                    Review and manage your current digital publications loans. Always return on time to preserve benefits!
+                </p>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-6">
+                <!-- Filter Bar -->
+                <form method="get" class="flex flex-col sm:flex-row gap-3">
+                    <input type="text"
+                           name="q"
+                           value="{{ query|default:'' }}"
+                           placeholder="Search borrowed books by title or author..."
+                           class="flex-1 px-4 py-2.5 text-xs bg-[#FAFAFC] border border-gray-200 rounded-xl focus:outline-none focus:border-brand">
+                    <select name="status"
+                            onchange="this.form.submit()"
+                            class="px-4 py-2.5 text-xs bg-[#FAFAFC] border border-gray-200 rounded-xl text-gray-700 focus:outline-none focus:border-brand">
+                        <option value="all" {% if status_filter == 'all' %}selected{% endif %}>Status: All Status</option>
+                        <option value="ontime" {% if status_filter == 'ontime' %}selected{% endif %}>On Time</option>
+                        <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>Overdue</option>
+                    </select>
+                </form>
+
+                <!-- Borrowed Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                <th class="pb-3 pr-4">Cover</th>
+                                <th class="pb-3 px-4">Book Details</th>
+                                <th class="pb-3 px-4">Borrow Date</th>
+                                <th class="pb-3 px-4">Due Date</th>
+                                <th class="pb-3 pl-4 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 text-xs">
+                            {% for borrow in borrows %}
+                                {% with book=borrow.book %}
+                                    <tr class="hover:bg-[#FAFAFC]/70">
+                                        <td class="py-3.5 pr-4 w-16">
+                                            <div class="w-10 h-14 rounded-lg overflow-hidden bg-purple-50 border border-gray-100 shrink-0">
+                                                {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                                                    {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                                        <img src="https://i.pinimg.com/736x/19/e7/b2/19e7b21490babaac9fa218d7594f6e90.jpg" alt="Nightbooks" class="w-full h-full object-cover">
+                                                    {% elif 'silent patient' in book.title|lower or 'never lie' in book.title|lower %}
+                                                        <img src="https://i.pinimg.com/736x/48/24/16/4824167e6495f00dca15b47e3c76200b.jpg" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                                    {% else %}
+                                                        <img src="https://i.pinimg.com/736x/cb/b1/35/cbb13518c201ae5d5f5e0744155af0f7.jpg" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                                    {% endif %}
+                                                {% elif 'non-fiction' in book.category.name|lower %}
+                                                    {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                                        <img src="https://i.pinimg.com/1200x/29/07/d5/2907d51fe978d629c4d6df92e72b145e.jpg" alt="Everything Is F*cked" class="w-full h-full object-cover">
+                                                    {% else %}
+                                                        <img src="https://i.pinimg.com/736x/f1/ba/f0/f1baf0c501fa9909809f4125788dcdf3.jpg" alt="The Subtle Art of Not Giving a F*ck" class="w-full h-full object-cover">
+                                                    {% endif %}
+                                                {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                                                    {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                                        <img src="https://i.pinimg.com/1200x/ce/18/12/ce1812493fcac225245985d94abed4c6.jpg" alt="The Let Them Theory" class="w-full h-full object-cover">
+                                                    {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                                        <img src="https://i.pinimg.com/736x/05/3f/dc/053fdc86d0ff45fa5c1ffc9815a920bd.jpg" alt="Thinking, Fast and Slow" class="w-full h-full object-cover">
+                                                    {% else %}
+                                                        <img src="{% static 'images/reading_illustration.jpg' %}" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                                    {% endif %}
+                                                {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                                                    <img src="https://i.pinimg.com/736x/bc/98/6c/bc986c22d09662d26d5fe228c4c57e59.jpg" alt="Educated" class="w-full h-full object-cover">
+                                                {% elif 'science' in book.category.name|lower or 'brief answers' in book.title|lower %}
+                                                    <img src="https://i.pinimg.com/736x/0e/4a/3b/0e4a3b402a182777a4b3420efbf64be3.jpg" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                                {% elif 'history' in book.category.name|lower %}
+                                                    <img src="https://i.pinimg.com/736x/a7/46/2b/a7462b2e09ba13cf8d1337912346cc05.jpg" alt="A Brief History of Time" class="w-full h-full object-cover">
+                                                {% elif 'philosophy' in book.category.name|lower %}
+                                                    <img src="https://i.pinimg.com/1200x/51/36/9c/51369c96db36c1da72e441645f92a9b8.jpg" alt="The Laws of Human Nature" class="w-full h-full object-cover">
+                                                {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                                                    <img src="https://i.pinimg.com/736x/62/0d/ef/620def1a37a9d333da264a376097e265.jpg" alt="The Big Nine" class="w-full h-full object-cover">
+                                                {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                                                    <img src="https://i.pinimg.com/736x/ad/a6/1d/ada61d710ae1a7afe08ee9d4ac25a4cb.jpg" alt="A Thousand Pieces of You" class="w-full h-full object-cover">
+                                                {% elif book.cover_image %}
+                                                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                                {% else %}
+                                                    <img src="{% static 'images/reading_illustration.jpg' %}" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-4">
+                                            {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                                                {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                                    <div class="font-bold text-gray-900">Nightbooks</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        J.A. White <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Fiction" }}</span>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        {{ book.author }} <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Fiction" }}</span>
+                                                    </div>
+                                                {% endif %}
+                                            {% elif 'non-fiction' in book.category.name|lower %}
+                                                {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                                    <div class="font-bold text-gray-900">Everything Is F*cked</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        Mark Manson <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Non-Fiction" }}</span>
+                                                    </div>
+                                                {% elif 'idiot' in book.title|lower or 'subtle art' in book.title|lower %}
+                                                    <div class="font-bold text-gray-900">The Subtle Art of Not Giving a F*ck</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        Mark Manson <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Non-Fiction" }}</span>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        {{ book.author }} <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Non-Fiction" }}</span>
+                                                    </div>
+                                                {% endif %}
+                                            {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                                                {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                                    <div class="font-bold text-gray-900">The Let Them Theory</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        Mel Robbins <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Self-Help" }}</span>
+                                                    </div>
+                                                {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                                    <div class="font-bold text-gray-900">Thinking, Fast and Slow</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        Daniel Kahneman <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Self-Help" }}</span>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                                    <div class="text-[11px] text-gray-500 mt-0.5">
+                                                        {{ book.author }} <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Self-Help" }}</span>
+                                                    </div>
+                                                {% endif %}
+                                            {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                                                <div class="font-bold text-gray-900">Educated</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                                    Tara Westover <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Memoir" }}</span>
+                                                </div>
+                                            {% elif 'history' in book.category.name|lower %}
+                                                <div class="font-bold text-gray-900">A Brief History of Time</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                                    Stephen Hawking <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"History" }}</span>
+                                                </div>
+                                            {% elif 'philosophy' in book.category.name|lower %}
+                                                <div class="font-bold text-gray-900">The Laws of Human Nature</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                                    Robert Greene <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Philosophy" }}</span>
+                                                </div>
+                                            {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                                                <div class="font-bold text-gray-900">The Big Nine</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                                    Amy Webb <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Technology" }}</span>
+                                                </div>
+                                            {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                                                <div class="font-bold text-gray-900">A Thousand Pieces of You</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                                    Claudia Gray <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"Art" }}</span>
+                                                </div>
+                                            {% else %}
+                                                <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                                <div class="text-[11px] text-gray-500 mt-0.5">
+                                                    {{ book.author }} <span class="mx-1">&bull;</span> <span class="text-brand font-medium">{{ book.category.name|default:"General" }}</span>
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3.5 px-4 text-gray-600 whitespace-nowrap">
+                                            {% if borrow.borrowed_date %}
+                                                {{ borrow.borrowed_date|date:"M d, Y" }}
+                                            {% elif borrow.borrow_date %}
+                                                {{ borrow.borrow_date|date:"M d, Y" }}
+                                            {% elif borrow.date_borrowed %}
+                                                {{ borrow.date_borrowed|date:"M d, Y" }}
+                                            {% elif borrow.created_at %}
+                                                {{ borrow.created_at|date:"M d, Y" }}
+                                            {% elif borrow.issued_date %}
+                                                {{ borrow.issued_date|date:"M d, Y" }}
+                                            {% elif borrow.loan_date %}
+                                                {{ borrow.loan_date|date:"M d, Y" }}
+                                            {% elif borrow.date_issued %}
+                                                {{ borrow.date_issued|date:"M d, Y" }}
+                                            {% else %}
+                                                &mdash;
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3.5 px-4 text-gray-600 whitespace-nowrap">
+                                            {{ borrow.due_date|date:"M d, Y" }}
+                                        </td>
+                                        <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                                            {% if borrow.is_overdue %}
+                                                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                                                    Overdue
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    On Time
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endwith %}
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-xs text-gray-500">
+                                        You have no borrowed books right now. Visit <a href="{% url 'books' %}" class="text-brand font-semibold underline">Books</a> to borrow one.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

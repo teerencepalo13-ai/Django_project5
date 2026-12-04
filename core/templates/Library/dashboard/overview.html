@@ -1,0 +1,172 @@
+{% extends 'Library/base.html' %}
+{% load static %}
+{% block title %}Dashboard | Library System{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Left Sidebar -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-gray-100 p-4 space-y-1 shadow-xs">
+            <a href="{% url 'dashboard' %}" class="block px-4 py-2.5 rounded-xl text-xs font-semibold bg-purple-50 text-brand">
+                Dashboard
+            </a>
+            <a href="{% url 'my_borrowed' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                My Borrowed Books
+            </a>
+            <a href="{% url 'my_wishlist' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                My Wishlist
+            </a>
+            <a href="{% url 'profile_info' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                Profile Information
+            </a>
+            <a href="{% url 'change_password' %}" class="block px-4 py-2.5 rounded-xl text-xs font-medium text-gray-600 hover:bg-purple-50 hover:text-brand">
+                Change Password
+            </a>
+            <div class="pt-2 mt-2 border-t border-gray-100">
+                <form method="post" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full text-left px-4 py-2.5 rounded-xl text-xs font-medium text-gray-500 hover:text-red-600 hover:bg-red-50">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="lg:col-span-9 space-y-6">
+            <div>
+                <h1 class="font-serif-title text-3xl sm:text-4xl font-bold text-brand">
+                    Welcome, {{ request.user.first_name|default:request.user.username }}!
+                </h1>
+                <p class="text-xs text-gray-500 mt-1">
+                    Track your current loans, active reservations, and account updates.
+                </p>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs">
+                    <div class="text-2xl font-bold text-brand">{{ borrowed_count }}</div>
+                    <div class="text-xs font-bold text-gray-900 mt-2">Borrowed Books</div>
+                    <div class="text-[11px] text-gray-400 mt-0.5">Active loans on your account</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 p-5 shadow-xs">
+                    <div class="text-2xl font-bold text-brand">{{ wishlist_count }}</div>
+                    <div class="text-xs font-bold text-gray-900 mt-2">My Wishlist</div>
+                    <div class="text-[11px] text-gray-400 mt-0.5">Saved titles for later</div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-red-100 p-5 shadow-xs">
+                    <div class="text-2xl font-bold text-red-600">{{ overdue_count }}</div>
+                    <div class="text-xs font-bold text-gray-900 mt-2">Overdue Books</div>
+                    <div class="text-[11px] text-red-400 mt-0.5">Requires immediate return</div>
+                </div>
+            </div>
+
+            <!-- Currently Borrowed -->
+            <div class="bg-white rounded-2xl border border-gray-100 p-6 shadow-xs space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-bold text-gray-900">Currently Borrowed</h2>
+                    <a href="{% url 'my_borrowed' %}" class="text-xs font-semibold text-brand hover:underline">
+                        View All &rarr;
+                    </a>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-gray-100 text-[10px] font-bold uppercase tracking-wider text-gray-400">
+                                <th class="pb-3 pr-4">Book Title</th>
+                                <th class="pb-3 px-4">Borrow Date</th>
+                                <th class="pb-3 px-4">Due Date</th>
+                                <th class="pb-3 pl-4 text-right">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-50 text-xs">
+                            {% for borrow in recent_borrows %}
+                                {% with book=borrow.book %}
+                                    <tr class="hover:bg-[#FAFAFC]/70">
+                                        <td class="py-3.5 pr-4 font-bold text-gray-900">
+                                            {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                                                {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                                    Nightbooks
+                                                {% else %}
+                                                    {{ book.title }}
+                                                {% endif %}
+                                            {% elif 'non-fiction' in book.category.name|lower %}
+                                                {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                                    Everything Is F*cked
+                                                {% elif 'idiot' in book.title|lower or 'subtle art' in book.title|lower %}
+                                                    The Subtle Art of Not Giving a F*ck
+                                                {% else %}
+                                                    {{ book.title }}
+                                                {% endif %}
+                                            {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                                                {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                                    The Let Them Theory
+                                                {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                                    Thinking, Fast and Slow
+                                                {% else %}
+                                                    {{ book.title }}
+                                                {% endif %}
+                                            {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                                                Educated
+                                            {% elif 'history' in book.category.name|lower %}
+                                                A Brief History of Time
+                                            {% elif 'philosophy' in book.category.name|lower %}
+                                                The Laws of Human Nature
+                                            {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                                                The Big Nine
+                                            {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                                                A Thousand Pieces of You
+                                            {% else %}
+                                                {{ book.title }}
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3.5 px-4 text-gray-600 whitespace-nowrap">
+                                            {% if borrow.borrowed_date %}
+                                                {{ borrow.borrowed_date|date:"M d, Y" }}
+                                            {% elif borrow.borrow_date %}
+                                                {{ borrow.borrow_date|date:"M d, Y" }}
+                                            {% elif borrow.date_borrowed %}
+                                                {{ borrow.date_borrowed|date:"M d, Y" }}
+                                            {% elif borrow.created_at %}
+                                                {{ borrow.created_at|date:"M d, Y" }}
+                                            {% elif borrow.issued_date %}
+                                                {{ borrow.issued_date|date:"M d, Y" }}
+                                            {% else %}
+                                                &mdash;
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3.5 px-4 text-gray-600 whitespace-nowrap">
+                                            {{ borrow.due_date|date:"M d, Y" }}
+                                        </td>
+                                        <td class="py-3.5 pl-4 text-right whitespace-nowrap">
+                                            {% if borrow.is_overdue %}
+                                                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-red-50 text-red-700 border border-red-200">
+                                                    Overdue
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    On Time
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endwith %}
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="py-6 text-center text-xs text-gray-500">
+                                        No active borrowed books yet.
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

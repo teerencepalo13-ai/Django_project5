@@ -1,0 +1,23 @@
+{% extends 'Library/base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <h1 class="font-serif-title text-3xl md:text-4xl font-bold text-brand">Explore Categories</h1>
+    <p class="text-xs text-gray-500 mt-1 mb-10">Browse our carefully cataloged collections of academic works, bestsellers, historic papers, and modern literature.</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for cat in categories %}
+        <a href="{% url 'books' %}?category={{ cat.slug }}" class="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:border-purple-200 hover:shadow-md transition flex items-center justify-between group">
+            <div>
+                <h2 class="text-base font-bold text-gray-900 group-hover:text-brand transition">{{ cat.name }}</h2>
+                <p class="text-xs text-gray-400 mt-1">{{ cat.book_count }} Books</p>
+            </div>
+            <div class="w-8 h-8 rounded-full bg-purple-50 text-brand flex items-center justify-center text-sm group-hover:bg-brand group-hover:text-white transition">
+                →
+            </div>
+        </a>
+        {% empty %}
+        <p class="text-sm text-gray-500 col-span-3">No categories created yet. Add them in Django Admin.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

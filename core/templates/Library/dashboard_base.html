@@ -1,0 +1,34 @@
+{% extends 'Library/base.html' %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-10 flex flex-col md:flex-row gap-8">
+    <aside class="w-full md:w-64 shrink-0">
+        <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm space-y-1">
+            <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'dashboard' %}bg-purple-50 text-brand font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                <span>Dashboard</span>
+            </a>
+            <a href="{% url 'my_borrowed' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'my_borrowed' %}bg-purple-50 text-brand font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                <span>My Borrowed Books</span>
+            </a>
+            <a href="{% url 'my_wishlist' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'my_wishlist' %}bg-purple-50 text-brand font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                <span>My Wishlist</span>
+            </a>
+            <a href="{% url 'profile_info' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'profile_info' %}bg-purple-50 text-brand font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                <span>Profile Information</span>
+            </a>
+            <a href="{% url 'change_password' %}" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium {% if request.resolver_match.url_name == 'change_password' %}bg-purple-50 text-brand font-semibold{% else %}text-gray-600 hover:bg-gray-50{% endif %}">
+                <span>Change Password</span>
+            </a>
+            <form method="post" action="{% url 'logout' %}" class="pt-2 border-t border-gray-100">
+                {% csrf_token %}
+                <button type="submit" class="w-full text-left flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-500 hover:text-red-600 hover:bg-red-50">
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="flex-1">
+        {% block dashboard_content %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

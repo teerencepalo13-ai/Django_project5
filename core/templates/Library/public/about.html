@@ -1,0 +1,38 @@
+{% extends 'Library/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div class="h-80 rounded-3xl bg-purple-100/60 border border-purple-200/50 overflow-hidden">
+            <img src="{% static 'images/modern_library.jpg' %}"
+                 alt="Modern Library Interior"
+                 class="w-full h-full object-cover">
+        </div>
+        <div>
+            <h1 class="font-serif-title text-3xl md:text-4xl font-bold text-brand mb-5">About Our Library</h1>
+            <p class="text-sm text-gray-600 leading-relaxed mb-4">
+                Our library is dedicated to nurturing a vibrant intellectual environment. We are committed to fostering learning, supporting curiosity, and inspiring personal and community growth. By offering free access to thousands of books, digital resources, and peaceful workspaces, we support local communities in their pursuit of knowledge.
+            </p>
+            <p class="text-sm text-gray-600 leading-relaxed">
+                Whether you are deep-diving into academic research, looking for bestselling fiction, or attending a collaborative workshop, we provide the curated tools and resources needed to broaden your perspective.
+            </p>
+        </div>
+    </div>
+
+    <div class="mt-16 bg-white rounded-2xl border border-gray-100 shadow-sm p-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-gray-100 text-center">
+        <div class="py-4 md:py-0">
+            <span class="font-serif-title text-3xl font-bold text-brand">10,000+</span>
+            <p class="text-xs text-gray-500 mt-1">Books Cataloged</p>
+        </div>
+        <div class="py-4 md:py-0">
+            <span class="font-serif-title text-3xl font-bold text-brand">2,500+</span>
+            <p class="text-xs text-gray-500 mt-1">Active Members</p>
+        </div>
+        <div class="py-4 md:py-0">
+            <span class="font-serif-title text-3xl font-bold text-brand">50+</span>
+            <p class="text-xs text-gray-500 mt-1">Unique Categories</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

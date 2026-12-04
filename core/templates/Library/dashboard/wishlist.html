@@ -1,0 +1,49 @@
+{% extends 'Library/dashboard_base.html' %}
+{% block dashboard_content %}
+<h1 class="font-serif-title text-3xl font-bold text-brand">My Wishlist</h1>
+<p class="text-xs text-gray-500 mt-1 mb-6">Keep track of books you plan to read. Borrow available books instantly or set notifications for restocks.</p>
+
+<form method="get" class="mb-6">
+    <input type="text" name="q" value="{{ query }}" placeholder="Search wishlist books by title or author..." class="w-full px-4 py-2.5 text-xs bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-brand">
+</form>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for item in items %}
+    <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-sm flex flex-col justify-between">
+        <div>
+            <div class="aspect-[3/4] rounded-xl bg-gray-100 mb-3 overflow-hidden">
+                {% if item.book.cover %}
+                    <img src="{{ item.book.cover.url }}" alt="{{ item.book.title }}" class="w-full h-full object-cover">
+                {% else %}
+                    <div class="w-full h-full flex items-center justify-center text-xs text-gray-400 p-4 text-center">{{ item.book.title }}</div>
+                {% endif %}
+            </div>
+            <span class="text-[10px] font-bold uppercase tracking-wider text-brand">{{ item.book.category.name }}</span>
+            <h3 class="text-sm font-bold text-gray-900 mt-0.5">{{ item.book.title }}</h3>
+            <p class="text-xs text-gray-500">{{ item.book.author }}</p>
+
+            <div class="mt-2 flex items-center gap-1.5 text-[11px] font-medium">
+                {% if item.book.is_available %}
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span class="text-emerald-600">Available</span>
+                {% else %}
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                    <span class="text-red-600">Unavailable</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4 space-y-2">
+            {% if item.book.is_available %}
+                <a href="{% url 'borrow_book' item.book.id %}" class="block w-full py-2 text-center bg-brand hover-bg-brand text-white text-xs font-semibold rounded-lg transition">Borrow Now</a>
+            {% else %}
+                <button type="button" class="w-full py-2 bg-purple-100 text-brand text-xs font-semibold rounded-lg cursor-default">Notify Me</button>
+            {% endif %}
+            <a href="{% url 'toggle_wishlist' item.book.id %}" class="block w-full py-1.5 text-center border border-gray-200 text-red-500 hover:bg-red-50 text-xs font-medium rounded-lg transition">Remove</a>
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-sm text-gray-400 col-span-3">Your wishlist is currently empty.</p>
+    {% endfor %}
+</div>
+{% endblock %}

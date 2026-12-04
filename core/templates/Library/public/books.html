@@ -1,0 +1,243 @@
+{% extends 'Library/base.html' %}
+{% load static %}
+{% block title %}Browse Catalog | Library System{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- Royal Purple Catalog Banner -->
+    <section class="rounded-2xl bg-brand text-white p-6 sm:p-8 shadow-sm">
+        <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-purple-100 text-[11px] font-semibold uppercase tracking-wider mb-3">
+                Digital &amp; Physical Collection
+            </span>
+            <h1 class="font-serif-title text-2xl sm:text-3xl font-bold mb-2">
+                Explore the Library Catalog
+            </h1>
+            <p class="text-purple-200 text-xs sm:text-sm mb-5">
+                Search available titles, inspect cover previews, and borrow books straight from your account.
+            </p>
+
+            <form method="get" class="flex flex-col sm:flex-row gap-3">
+                {% if selected_category %}
+                    <input type="hidden" name="category" value="{{ selected_category }}">
+                {% endif %}
+                <input type="text"
+                       name="q"
+                       value="{{ query|default:'' }}"
+                       placeholder="Search by book title or author..."
+                       class="flex-1 px-4 py-2.5 rounded-xl bg-white text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-purple-900/70 hover:bg-purple-950 text-white border border-purple-300/30 text-xs font-bold transition">
+                    Search Catalog
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Books Grid -->
+    <section>
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-lg font-bold text-gray-900">Available Books</h2>
+            <span class="text-xs font-semibold text-brand">
+                {% if page_obj %}{{ page_obj.paginator.count }} title(s){% else %}0 title(s){% endif %}
+            </span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+            {% for book in page_obj %}
+                <div class="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <div class="relative aspect-[3/4] rounded-xl overflow-hidden mb-3 flex flex-col justify-between text-white
+                            {% if 'non-fiction' in book.category.name|lower or 'finance' in book.category.name|lower or 'rich dad' in book.title|lower or 'f*cked' in book.title|lower or 'idiot' in book.title|lower or 'subtle art' in book.title|lower %}bg-gradient-to-br from-emerald-900 via-emerald-950 to-slate-950
+                            {% elif 'habit' in book.category.name|lower or 'self-help' in book.category.name|lower or 'atomic' in book.title|lower or '5 am' in book.title|lower or 'let them' in book.title|lower or 'thinking, fast' in book.title|lower %}bg-gradient-to-br from-amber-800 via-amber-950 to-stone-950
+                            {% elif 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower or 'educated' in book.title|lower %}bg-gradient-to-br from-indigo-900 via-indigo-950 to-slate-950
+                            {% elif 'science' in book.category.name|lower or 'brief answers' in book.title|lower %}bg-gradient-to-br from-sky-900 via-slate-900 to-zinc-950
+                            {% elif 'history' in book.category.name|lower %}bg-gradient-to-br from-stone-800 via-stone-950 to-zinc-950
+                            {% elif 'philosophy' in book.category.name|lower %}bg-gradient-to-br from-purple-900 via-slate-900 to-zinc-950
+                            {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}bg-gradient-to-br from-cyan-900 via-slate-900 to-zinc-950
+                            {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}bg-gradient-to-br from-fuchsia-900 via-purple-950 to-slate-950
+                            {% elif 'fiction' in book.category.name|lower %}bg-gradient-to-br from-purple-800 via-purple-950 to-gray-950
+                            {% else %}bg-gradient-to-br from-violet-900 via-purple-950 to-slate-950{% endif %}">
+
+                            {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                                {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                    <img src="https://i.pinimg.com/736x/19/e7/b2/19e7b21490babaac9fa218d7594f6e90.jpg" alt="Nightbooks" class="absolute inset-0 w-full h-full object-cover">
+                                {% elif 'silent patient' in book.title|lower or 'never lie' in book.title|lower %}
+                                    <img src="https://i.pinimg.com/736x/48/24/16/4824167e6495f00dca15b47e3c76200b.jpg" alt="{{ book.title }}" class="absolute inset-0 w-full h-full object-cover">
+                                {% else %}
+                                    <img src="https://i.pinimg.com/736x/cb/b1/35/cbb13518c201ae5d5f5e0744155af0f7.jpg" alt="{{ book.title }}" class="absolute inset-0 w-full h-full object-cover">
+                                {% endif %}
+                            {% elif 'non-fiction' in book.category.name|lower %}
+                                {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                    <img src="https://i.pinimg.com/1200x/29/07/d5/2907d51fe978d629c4d6df92e72b145e.jpg" alt="Everything Is F*cked" class="absolute inset-0 w-full h-full object-cover">
+                                {% else %}
+                                    <img src="https://i.pinimg.com/736x/f1/ba/f0/f1baf0c501fa9909809f4125788dcdf3.jpg" alt="The Subtle Art of Not Giving a F*ck" class="absolute inset-0 w-full h-full object-cover">
+                                {% endif %}
+                            {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                                {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                    <img src="https://i.pinimg.com/1200x/ce/18/12/ce1812493fcac225245985d94abed4c6.jpg" alt="The Let Them Theory" class="absolute inset-0 w-full h-full object-cover">
+                                {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                    <img src="https://i.pinimg.com/736x/05/3f/dc/053fdc86d0ff45fa5c1ffc9815a920bd.jpg" alt="Thinking, Fast and Slow" class="absolute inset-0 w-full h-full object-cover">
+                                {% else %}
+                                    <div class="flex flex-col justify-between h-full p-3.5">
+                                        <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
+                                            <span class="px-2 py-0.5 rounded-md bg-white/15 text-[10px] font-semibold uppercase tracking-wide">
+                                                {{ book.category.name|default:"Self-Help" }}
+                                            </span>
+                                            <span class="text-[10px] font-semibold text-white/60 uppercase">Edition</span>
+                                        </div>
+                                        <div class="my-auto py-3">
+                                            <p class="font-serif-title text-sm font-bold leading-snug line-clamp-3">
+                                                {{ book.title }}
+                                            </p>
+                                        </div>
+                                        <div class="border-t border-white/15 pt-2">
+                                            <p class="text-[11px] font-medium text-white/85 line-clamp-1">
+                                                {{ book.author }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                                <img src="https://i.pinimg.com/736x/bc/98/6c/bc986c22d09662d26d5fe228c4c57e59.jpg" alt="Educated" class="absolute inset-0 w-full h-full object-cover">
+                            {% elif 'science' in book.category.name|lower %}
+                                <img src="https://i.pinimg.com/736x/0e/4a/3b/0e4a3b402a182777a4b3420efbf64be3.jpg" alt="{{ book.title }}" class="absolute inset-0 w-full h-full object-cover">
+                            {% elif 'history' in book.category.name|lower %}
+                                <img src="https://i.pinimg.com/736x/a7/46/2b/a7462b2e09ba13cf8d1337912346cc05.jpg" alt="A Brief History of Time" class="absolute inset-0 w-full h-full object-cover">
+                            {% elif 'philosophy' in book.category.name|lower %}
+                                <img src="https://i.pinimg.com/1200x/51/36/9c/51369c96db36c1da72e441645f92a9b8.jpg" alt="The Laws of Human Nature" class="absolute inset-0 w-full h-full object-cover">
+                            {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                                <img src="https://i.pinimg.com/736x/62/0d/ef/620def1a37a9d333da264a376097e265.jpg" alt="The Big Nine" class="absolute inset-0 w-full h-full object-cover">
+                            {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                                <img src="https://i.pinimg.com/736x/ad/a6/1d/ada61d710ae1a7afe08ee9d4ac25a4cb.jpg" alt="A Thousand Pieces of You" class="absolute inset-0 w-full h-full object-cover">
+                            {% elif book.cover_image %}
+                                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="absolute inset-0 w-full h-full object-cover">
+                            {% else %}
+                                <div class="flex flex-col justify-between h-full p-3.5">
+                                    <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-2">
+                                        <span class="px-2 py-0.5 rounded-md bg-white/15 text-[10px] font-semibold uppercase tracking-wide">
+                                            {{ book.category.name|default:"General" }}
+                                        </span>
+                                        <span class="text-[10px] font-semibold text-white/60 uppercase">Edition</span>
+                                    </div>
+                                    <div class="my-auto py-3">
+                                        <p class="font-serif-title text-sm font-bold leading-snug line-clamp-3">
+                                            {{ book.title }}
+                                        </p>
+                                    </div>
+                                    <div class="border-t border-white/15 pt-2">
+                                        <p class="text-[11px] font-medium text-white/85 line-clamp-1">
+                                            {{ book.author }}
+                                        </p>
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        {% if book.category.name %}
+                            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider text-brand mb-1">
+                                {{ book.category.name }}
+                            </span>
+                        {% endif %}
+
+                        <!-- Title & Author Set Directly by Cover Mapping -->
+                        {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                            {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">Nightbooks</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">J.A. White</p>
+                            {% else %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">{{ book.title }}</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">{{ book.author }}</p>
+                            {% endif %}
+                        {% elif 'non-fiction' in book.category.name|lower %}
+                            {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">Everything Is F*cked</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Mark Manson</p>
+                            {% elif 'idiot' in book.title|lower or 'subtle art' in book.title|lower %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">The Subtle Art of Not Giving a F*ck</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Mark Manson</p>
+                            {% else %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">{{ book.title }}</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">{{ book.author }}</p>
+                            {% endif %}
+                        {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                            {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">The Let Them Theory</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Mel Robbins</p>
+                            {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">Thinking, Fast and Slow</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Daniel Kahneman</p>
+                            {% else %}
+                                <h3 class="text-xs font-bold text-gray-900 line-clamp-1">{{ book.title }}</h3>
+                                <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">{{ book.author }}</p>
+                            {% endif %}
+                        {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                            <h3 class="text-xs font-bold text-gray-900 line-clamp-1">Educated</h3>
+                            <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Tara Westover</p>
+                        {% elif 'history' in book.category.name|lower %}
+                            <h3 class="text-xs font-bold text-gray-900 line-clamp-1">A Brief History of Time</h3>
+                            <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Stephen Hawking</p>
+                        {% elif 'philosophy' in book.category.name|lower %}
+                            <h3 class="text-xs font-bold text-gray-900 line-clamp-1">The Laws of Human Nature</h3>
+                            <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Robert Greene</p>
+                        {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                            <h3 class="text-xs font-bold text-gray-900 line-clamp-1">The Big Nine</h3>
+                            <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Amy Webb</p>
+                        {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                            <h3 class="text-xs font-bold text-gray-900 line-clamp-1">A Thousand Pieces of You</h3>
+                            <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">Claudia Gray</p>
+                        {% else %}
+                            <h3 class="text-xs font-bold text-gray-900 line-clamp-1">{{ book.title }}</h3>
+                            <p class="text-[11px] text-gray-500 line-clamp-1 mt-0.5">{{ book.author }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-3 pt-2.5 border-t border-gray-50 flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold {% if book.available_copies > 0 %}text-emerald-700{% else %}text-amber-700{% endif %}">
+                            {% if book.available_copies > 0 %}{{ book.available_copies }} left{% else %}Unavailable{% endif %}
+                        </span>
+
+                        {% if user.is_authenticated and book.available_copies > 0 %}
+                            <form method="post" action="{% url 'borrow_book' book.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-brand hover-bg-brand text-white text-[11px] font-semibold transition">
+                                    Borrow
+                                </button>
+                            </form>
+                        {% elif not user.is_authenticated %}
+                            <a href="{% url 'login' %}" class="text-[11px] font-semibold text-brand hover:underline">
+                                Sign in
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-span-full bg-white rounded-2xl p-8 border border-gray-100 text-center text-xs text-gray-500">
+                    No matching books found in the catalog.
+                </div>
+            {% endfor %}
+        </div>
+
+        {% if page_obj and page_obj.paginator.num_pages > 1 %}
+            <div class="mt-8 flex items-center justify-center gap-3 text-xs font-semibold">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}"
+                       class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 hover:border-brand hover:text-brand transition">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span class="px-4 py-2 rounded-xl bg-purple-50 text-brand border border-purple-200">
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if selected_category %}&category={{ selected_category|urlencode }}{% endif %}"
+                       class="px-4 py-2 rounded-xl bg-brand text-white hover-bg-brand transition">
+                        Next
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

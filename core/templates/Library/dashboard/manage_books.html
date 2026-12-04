@@ -1,0 +1,288 @@
+{% extends 'Library/base.html' %}
+{% load static %}
+{% block title %}Manage Books | Library System{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#FAFAFC] text-[#1E1B4B] flex flex-col lg:flex-row">
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-60 bg-white border-b lg:border-b-0 lg:border-r border-gray-100 flex flex-col justify-between p-5 shrink-0">
+        <div>
+            <a href="{% url 'home' %}" class="flex items-center gap-2.5 px-2 mb-8">
+                <div class="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                    </svg>
+                </div>
+                <div>
+                    <span class="block text-sm font-bold tracking-wide text-brand uppercase">Library System</span>
+                    <span class="block text-[11px] text-gray-400 font-medium">Staff Console</span>
+                </div>
+            </a>
+
+            <nav class="space-y-1.5 text-sm font-medium">
+                <a href="{% url 'admin_dashboard' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-purple-50 hover:text-brand transition">
+                    <span>Dashboard</span>
+                </a>
+                <a href="{% url 'admin_manage_books' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-brand text-white font-semibold shadow-sm">
+                    <span>Manage Books</span>
+                </a>
+                <a href="{% url 'books' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-purple-50 hover:text-brand transition">
+                    <span>Browse Catalog</span>
+                </a>
+                <a href="{% url 'home' %}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-gray-600 hover:bg-purple-50 hover:text-brand transition">
+                    <span>Public Home</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="mt-8 pt-4 border-t border-gray-100">
+            <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-gray-600 hover:bg-red-50 hover:text-red-700 border border-gray-200 transition">
+                    Log out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-6 lg:p-8 space-y-7">
+        <!-- Top Search & Profile Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <form method="get" action="{% url 'admin_manage_books' %}" class="relative w-full sm:max-w-md">
+                <input type="text"
+                       name="q"
+                       value="{{ request.GET.q|default:'' }}"
+                       placeholder="Search title, author, or category..."
+                       class="w-full pl-4 pr-10 py-2.5 text-sm bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-brand">
+                <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brand text-xs font-semibold">
+                    Go
+                </button>
+            </form>
+
+            <div class="flex items-center gap-3 self-end sm:self-auto">
+                <span class="px-3 py-1.5 rounded-full bg-purple-50 text-brand text-xs font-semibold border border-purple-200">
+                    Librarian / Staff
+                </span>
+                <div class="text-right">
+                    <div class="text-xs font-bold text-gray-900">{{ user.get_full_name|default:user.username }}</div>
+                    <div class="text-[11px] text-gray-400">{{ user.email }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Royal Purple Header Banner -->
+        <section class="rounded-2xl bg-brand text-white p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-purple-100 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                    Inventory &amp; Covers
+                </span>
+                <h1 class="font-serif-title text-2xl sm:text-3xl font-bold">Manage Books</h1>
+                <p class="text-purple-200 text-xs sm:text-sm mt-1">
+                    Add new books, review cover thumbnails, add copies, and remove catalog entries.
+                </p>
+            </div>
+            <a href="#add-book-panel" class="px-5 py-2.5 rounded-xl bg-white text-brand text-xs font-bold hover:bg-purple-50 transition shrink-0 text-center">
+                + Add New Book
+            </a>
+        </section>
+
+        <!-- Add Book Form Card -->
+        <section id="add-book-panel" class="bg-white rounded-2xl border border-gray-100 p-6">
+            <h2 class="text-base font-bold text-gray-900 mb-4">Add a Book to Catalog</h2>
+            <form method="post" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Title</label>
+                    <input type="text" name="title" required placeholder="Book title" class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-brand">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Author</label>
+                    <input type="text" name="author" required placeholder="Author name" class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-brand">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Available Copies</label>
+                    <input type="number" name="available_copies" min="0" value="1" required class="w-full px-3.5 py-2 text-sm border border-gray-200 rounded-xl focus:outline-none focus:border-brand">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-700 mb-1">Cover Image (Optional)</label>
+                    <input type="file" name="cover_image" accept="image/*" class="w-full px-3 py-1.5 text-xs border border-gray-200 rounded-xl bg-[#FAFAFC]">
+                </div>
+                <div class="md:col-span-4 flex justify-end">
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-brand hover-bg-brand text-white text-xs font-bold transition">
+                        Save Book
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Books Inventory Table -->
+        <section class="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="text-base font-bold text-gray-900">Catalog Inventory</h2>
+                <span class="text-xs font-semibold text-brand">{{ books|length }} book(s)</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-100 text-[11px] font-semibold uppercase tracking-wider text-gray-400 bg-[#FAFAFC]">
+                            <th class="py-3 px-6">Cover</th>
+                            <th class="py-3 px-4">Title &amp; Author</th>
+                            <th class="py-3 px-4">Category</th>
+                            <th class="py-3 px-4">Copies</th>
+                            <th class="py-3 px-6 text-right">Status &amp; Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100 text-xs">
+                        {% for book in books %}
+                            <tr class="hover:bg-purple-50/30 transition">
+                                <td class="py-3 px-6">
+                                    <div class="w-11 h-14 rounded-lg bg-purple-50 overflow-hidden border border-purple-100 flex items-center justify-center shrink-0">
+                                        {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                                            {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                                <img src="https://i.pinimg.com/736x/19/e7/b2/19e7b21490babaac9fa218d7594f6e90.jpg" alt="Nightbooks" class="w-full h-full object-cover">
+                                            {% elif 'silent patient' in book.title|lower or 'never lie' in book.title|lower %}
+                                                <img src="https://i.pinimg.com/736x/48/24/16/4824167e6495f00dca15b47e3c76200b.jpg" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                            {% else %}
+                                                <img src="https://i.pinimg.com/736x/cb/b1/35/cbb13518c201ae5d5f5e0744155af0f7.jpg" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                            {% endif %}
+                                        {% elif 'non-fiction' in book.category.name|lower %}
+                                            {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                                <img src="https://i.pinimg.com/1200x/29/07/d5/2907d51fe978d629c4d6df92e72b145e.jpg" alt="Everything Is F*cked" class="w-full h-full object-cover">
+                                            {% else %}
+                                                <img src="https://i.pinimg.com/736x/f1/ba/f0/f1baf0c501fa9909809f4125788dcdf3.jpg" alt="The Subtle Art of Not Giving a F*ck" class="w-full h-full object-cover">
+                                            {% endif %}
+                                        {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                                            {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                                <img src="https://i.pinimg.com/1200x/ce/18/12/ce1812493fcac225245985d94abed4c6.jpg" alt="The Let Them Theory" class="w-full h-full object-cover">
+                                            {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                                <img src="https://i.pinimg.com/736x/05/3f/dc/053fdc86d0ff45fa5c1ffc9815a920bd.jpg" alt="Thinking, Fast and Slow" class="w-full h-full object-cover">
+                                            {% else %}
+                                                <span class="text-[10px] font-bold text-brand">BOOK</span>
+                                            {% endif %}
+                                        {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                                            <img src="https://i.pinimg.com/736x/bc/98/6c/bc986c22d09662d26d5fe228c4c57e59.jpg" alt="Educated" class="w-full h-full object-cover">
+                                        {% elif 'science' in book.category.name|lower or 'brief answers' in book.title|lower %}
+                                            <img src="https://i.pinimg.com/736x/0e/4a/3b/0e4a3b402a182777a4b3420efbf64be3.jpg" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                        {% elif 'history' in book.category.name|lower %}
+                                            <img src="https://i.pinimg.com/736x/a7/46/2b/a7462b2e09ba13cf8d1337912346cc05.jpg" alt="A Brief History of Time" class="w-full h-full object-cover">
+                                        {% elif 'philosophy' in book.category.name|lower %}
+                                            <img src="https://i.pinimg.com/1200x/51/36/9c/51369c96db36c1da72e441645f92a9b8.jpg" alt="The Laws of Human Nature" class="w-full h-full object-cover">
+                                        {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                                            <img src="https://i.pinimg.com/736x/62/0d/ef/620def1a37a9d333da264a376097e265.jpg" alt="The Big Nine" class="w-full h-full object-cover">
+                                        {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                                            <img src="https://i.pinimg.com/736x/ad/a6/1d/ada61d710ae1a7afe08ee9d4ac25a4cb.jpg" alt="A Thousand Pieces of You" class="w-full h-full object-cover">
+                                        {% elif book.cover_image %}
+                                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="w-full h-full object-cover">
+                                        {% else %}
+                                            <span class="text-[10px] font-bold text-brand">BOOK</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="py-3 px-4">
+                                    {% if 'fiction' in book.category.name|lower and not 'non-fiction' in book.category.name|lower %}
+                                        {% if 'nightbooks' in book.title|lower or 'alchemist' in book.title|lower or 'housemaid' in book.title|lower %}
+                                            <div class="font-bold text-gray-900">Nightbooks</div>
+                                            <div class="text-[11px] text-gray-500">J.A. White</div>
+                                        {% else %}
+                                            <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                            <div class="text-[11px] text-gray-500">{{ book.author }}</div>
+                                        {% endif %}
+                                    {% elif 'non-fiction' in book.category.name|lower %}
+                                        {% if 'rich dad' in book.title|lower or 'everything is f' in book.title|lower %}
+                                            <div class="font-bold text-gray-900">Everything Is F*cked</div>
+                                            <div class="text-[11px] text-gray-500">Mark Manson</div>
+                                        {% elif 'idiot' in book.title|lower or 'subtle art' in book.title|lower %}
+                                            <div class="font-bold text-gray-900">The Subtle Art of Not Giving a F*ck</div>
+                                            <div class="text-[11px] text-gray-500">Mark Manson</div>
+                                        {% else %}
+                                            <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                            <div class="text-[11px] text-gray-500">{{ book.author }}</div>
+                                        {% endif %}
+                                    {% elif 'self-help' in book.category.name|lower or 'habit' in book.category.name|lower %}
+                                        {% if 'atomic' in book.title|lower or 'let them' in book.title|lower %}
+                                            <div class="font-bold text-gray-900">The Let Them Theory</div>
+                                            <div class="text-[11px] text-gray-500">Mel Robbins</div>
+                                        {% elif '5 am' in book.title|lower or 'thinking, fast' in book.title|lower %}
+                                            <div class="font-bold text-gray-900">Thinking, Fast and Slow</div>
+                                            <div class="text-[11px] text-gray-500">Daniel Kahneman</div>
+                                        {% else %}
+                                            <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                            <div class="text-[11px] text-gray-500">{{ book.author }}</div>
+                                        {% endif %}
+                                    {% elif 'educated' in book.title|lower or 'biography' in book.category.name|lower or 'memoir' in book.category.name|lower %}
+                                        <div class="font-bold text-gray-900">Educated</div>
+                                        <div class="text-[11px] text-gray-500">Tara Westover</div>
+                                    {% elif 'history' in book.category.name|lower %}
+                                        <div class="font-bold text-gray-900">A Brief History of Time</div>
+                                        <div class="text-[11px] text-gray-500">Stephen Hawking</div>
+                                    {% elif 'philosophy' in book.category.name|lower %}
+                                        <div class="font-bold text-gray-900">The Laws of Human Nature</div>
+                                        <div class="text-[11px] text-gray-500">Robert Greene</div>
+                                    {% elif 'technology' in book.category.name|lower or 'tech' in book.category.name|lower %}
+                                        <div class="font-bold text-gray-900">The Big Nine</div>
+                                        <div class="text-[11px] text-gray-500">Amy Webb</div>
+                                    {% elif 'art' in book.category.name|lower or 'design' in book.category.name|lower %}
+                                        <div class="font-bold text-gray-900">A Thousand Pieces of You</div>
+                                        <div class="text-[11px] text-gray-500">Claudia Gray</div>
+                                    {% else %}
+                                        <div class="font-bold text-gray-900">{{ book.title }}</div>
+                                        <div class="text-[11px] text-gray-500">{{ book.author }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="py-3 px-4 text-gray-600">{{ book.category|default:"General" }}</td>
+                                <td class="py-3 px-4 font-semibold text-gray-900 whitespace-nowrap">
+                                    {{ book.available_copies }} / {{ book.total_copies|default:book.available_copies }}
+                                </td>
+                                <td class="py-3 px-6 text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        {% if book.available_copies > 0 %}
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                Available
+                                            </span>
+                                        {% else %}
+                                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                                                Checked Out
+                                            </span>
+                                        {% endif %}
+
+                                        <form method="post" action="{% url 'admin_add_copies' book.id %}" class="inline-flex items-center gap-1">
+                                            {% csrf_token %}
+                                            <input type="number"
+                                                   name="copies_to_add"
+                                                   min="1"
+                                                   value="1"
+                                                   aria-label="Copies to add"
+                                                   class="w-12 px-2 py-1 text-[11px] border border-gray-200 rounded-lg text-center focus:outline-none focus:border-brand">
+                                            <button type="submit"
+                                                    class="px-2.5 py-1 rounded-lg bg-purple-50 text-brand border border-purple-200 hover:bg-brand hover:text-white text-[11px] font-semibold transition">
+                                                + Copies
+                                            </button>
+                                        </form>
+
+                                        <form method="post" action="{% url 'admin_delete_book' book.id %}" class="inline" onsubmit="return confirm('Remove this book from the catalog?');">
+                                            {% csrf_token %}
+                                            <button type="submit"
+                                                    class="px-2.5 py-1 rounded-lg bg-red-50 text-red-700 border border-red-200 hover:bg-red-600 hover:text-white text-[11px] font-semibold transition">
+                                                Remove
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="py-8 px-6 text-center text-xs text-gray-400">
+                                    No books in the catalog yet.
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
